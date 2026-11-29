@@ -195,7 +195,7 @@
     height: 100%;
     width: 0%;
     background: var(--accent);
-    transition: width 1s cubic-bezier(.22, 1, .36, 1);
+    transition: width .35s cubic-bezier(.22, 1, .36, 1);
   }
   .meter-value {
     min-width: 4.5ch;
@@ -235,6 +235,16 @@
   button:active { transform: translateY(1px); }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   button:disabled { opacity: .45; cursor: progress; }
+
+  button.maxed { border-color: var(--accent); color: var(--accent); }
+  button.maxed:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  button.shake { animation: shake .16s linear 2; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
 
   .response {
     margin: 1.1rem 0 0;
@@ -407,6 +417,7 @@
     html { scroll-behavior: auto; }
     .ticker-track, .asterisk, .scroll-hint span { animation: none; }
     .meter-fill, .fact, .toast, .stamp, .boring-title { transition: none; }
+    button.shake { animation: none; }
   }
 </style>
 </head>
@@ -445,7 +456,7 @@
       </div>
       <p class="meter-caption">Excitement: none detected. Calibrated hourly, for no reason.</p>
       <button id="excite" type="button">Try to make it exciting</button>
-      <p class="response" id="response" aria-live="polite">Press the button. See what happens. (Spoiler: not much.)</p>
+      <p class="response" id="response" aria-live="polite">Press it. Then press it faster.</p>
     </section>
 
     <section aria-labelledby="list-h">
@@ -546,38 +557,106 @@
     var pct = $("#pct");
     var response = $("#response");
     var exciteBtn = $("#excite");
-    var busy = false;
 
-    var responses = [
+    var MAX = 60;              // the excitement ceiling
+    var COMBO_WINDOW = 400;    // ms between clicks that still counts as "fast"
+    var IDLE_BEFORE_DECAY = 1500;
+
+    var progress = 0;
+    var combo = 0;
+    var lastClick = 0;
+    var decayTimer = null;
+    var decayTicker = null;
+    var lastMessage = "";
+
+    var idleResponses = [
       "Nothing happened. As expected.",
       "The bar moved. Then it moved back. That's the news.",
       "Excitement detected. Excitement suppressed.",
       "You tried. It was boring.",
       "Congratulations, you've unlocked nothing.",
       "A brief flicker of hope. Please ignore it.",
-      "Spike registered. Spike declined. Please carry on."
+      "Spike registered. Spike declined. Please carry on.",
+      "And back to zero. Balance is restored."
     ];
 
+    function render() {
+      fill.style.width = progress.toFixed(1) + "%";
+      pct.textContent = progress.toFixed(1);
+    }
+
+    function setMessage(msg) {
+      if (msg === lastMessage) return;
+      lastMessage = msg;
+      response.textContent = msg;
+    }
+
+    function messageFor(p) {
+      if (p >= MAX) return "Ceiling hit at " + p.toFixed(1) + "%. This is as exciting as it gets.";
+      if (p >= 45) return "Approaching the ceiling. Do not get used to this.";
+      if (p >= 30) return "Sustained clicking detected. Please consider a hobby.";
+      if (p >= 15) return "The bar is moving. This is unprecedented. (It is not.)";
+      return "A faint flicker. Nothing more.";
+    }
+
+    function stopDecay() {
+      clearTimeout(decayTimer);
+      if (decayTicker) {
+        clearInterval(decayTicker);
+        decayTicker = null;
+      }
+    }
+
+    function beginDecay() {
+      decayTicker = setInterval(function () {
+        progress = Math.max(0, progress - 7);
+        render();
+        exciteBtn.classList.toggle("maxed", progress >= MAX);
+
+        if (progress <= 0) {
+          clearInterval(decayTicker);
+          decayTicker = null;
+          setMessage(idleResponses[Math.floor(Math.random() * idleResponses.length)]);
+          return;
+        }
+        setMessage(messageFor(progress));
+      }, 350);
+    }
+
+    function scheduleDecay() {
+      stopDecay();
+      decayTimer = setTimeout(beginDecay, IDLE_BEFORE_DECAY);
+    }
+
     exciteBtn.addEventListener("click", function () {
-      if (busy) return;
-      busy = true;
-      exciteBtn.disabled = true;
+      var now = performance.now();
+      combo = (now - lastClick < COMBO_WINDOW) ? Math.min(combo + 1, 12) : 0;
+      lastClick = now;
 
-      var spike = Math.random() * 6 + 1;
-      fill.style.width = spike.toFixed(1) + "%";
-      pct.textContent = spike.toFixed(1);
-      response.textContent = "Excitement detected. Please remain calm.";
+      scheduleDecay();
 
-      setTimeout(function () {
-        fill.style.width = "0%";
-        pct.textContent = "0.0";
-        response.textContent = responses[Math.floor(Math.random() * responses.length)];
+      // Once the ceiling is passed, clicks no longer add anything.
+      if (progress >= MAX) {
+        exciteBtn.classList.remove("shake");
+        void exciteBtn.offsetWidth; // restart the animation
+        exciteBtn.classList.add("shake");
+        return;
+      }
 
-        setTimeout(function () {
-          busy = false;
-          exciteBtn.disabled = false;
-        }, 700);
-      }, 1500);
+      // base gain grows with the combo; a little randomness on every click.
+      // No hard clamp: the click that crosses 60% lands wherever it lands
+      // (e.g. 60.9, 61.2), and then the ceiling locks.
+      var gain = 2 + combo * 0.9 + Math.random() * 1.6;
+      gain = Math.round(gain * 10) / 10;
+      progress = Math.round((progress + gain) * 10) / 10;
+
+      render();
+      setMessage(messageFor(progress));
+
+      if (progress >= MAX) {
+        exciteBtn.classList.add("maxed");
+        toast("Excitement ceiling breached at " + progress.toFixed(1) + "%. Please stop.");
+      }
     });
 
     /* ---------------- boring list ---------------- */
