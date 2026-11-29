@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everything Is Boring</title>
+<meta name="description" content="A website about the inevitable. Excitement loading: 0%.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --paper: #f2efe9;
+    --ink: #16140f;
+    --muted: #726c61;
+    --line: #d8d2c5;
+    --accent: #a6491f;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --max: 900px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #131210;
+      --ink: #ece7dc;
+      --muted: #948e82;
+      --line: #302c26;
+      --accent: #e07a45;
+    }
+  }
+
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  .wrap { width: min(100% - 2.5rem, var(--max)); margin-inline: auto; }
+
+  /* ---------- ticker ---------- */
+  .ticker {
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 48s linear infinite;
+  }
+  .ticker-track span {
+    white-space: nowrap;
+    padding: .7rem 1.5rem;
+    font: 500 .68rem/1 var(--mono);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    padding: clamp(3.5rem, 11vw, 8rem) 0 clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin: 0 0 2.25rem;
+    font: 500 .72rem/1.4 var(--mono);
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kicker::before {
+    content: "";
+    width: 2.25rem;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(3.4rem, 13vw, 8.5rem);
+    line-height: .9;
+    letter-spacing: -.035em;
+  }
+  h1 em {
+    position: relative;
+    font-style: italic;
+    color: var(--accent);
+  }
+  h1 em::after {
+    content: "";
+    position: absolute;
+    left: .02em;
+    right: .02em;
+    bottom: .06em;
+    height: .09em;
+    background: currentColor;
+    opacity: .22;
+    transform: rotate(-.7deg);
+    border-radius: 999px;
+  }
+
+  .lede {
+    max-width: 34ch;
+    margin: 2.5rem 0 0;
+    font-size: 1.12rem;
+    color: var(--muted);
+  }
+  .lede strong { color: var(--ink); font-weight: 500; }
+
+  .scroll-hint {
+    margin-top: 3.5rem;
+    font: 500 .68rem/1 var(--mono);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scroll-hint span {
+    display: inline-block;
+    animation: nudge 2.6s ease-in-out infinite;
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(5px); }
+  }
+
+  .asterisk {
+    position: absolute;
+    top: clamp(3rem, 9vw, 6rem);
+    right: 0;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    color: var(--accent);
+    animation: spin 60s linear infinite;
+    user-select: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- sections ---------- */
+  section {
+    padding: clamp(2.75rem, 7vw, 5rem) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    margin: 0 0 2rem;
+    font: 500 .72rem/1.4 var(--mono);
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- meter ---------- */
+  .meter-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5rem;
+  }
+  .meter {
+    position: relative;
+    flex: 1;
+    height: 18px;
+    border: 1px solid var(--ink);
+  }
+  .meter::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(10% - 1px),
+      var(--line) calc(10% - 1px) 10%
+    );
+    opacity: .55;
+    pointer-events: none;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 1s cubic-bezier(.22, 1, .36, 1);
+  }
+  .meter-value {
+    min-width: 4.5ch;
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: .8;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .meter-value small {
+    font-size: .45em;
+    color: var(--muted);
+    letter-spacing: 0;
+  }
+
+  .meter-caption {
+    margin: 1.25rem 0 2rem;
+    font: 500 .7rem/1.4 var(--mono);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- buttons ---------- */
+  button {
+    font: 500 .74rem/1 var(--mono);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .1s ease, opacity .2s ease;
+  }
+  button:hover { background: var(--ink); color: var(--paper); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button:disabled { opacity: .45; cursor: progress; }
+
+  .response {
+    margin: 1.1rem 0 0;
+    min-height: 1.6em;
+    font-size: .95rem;
+    color: var(--accent);
+  }
+
+  /* ---------- boring list ---------- */
+  .boring-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: boring;
+  }
+  .boring-list li {
+    counter-increment: boring;
+    border-top: 1px solid var(--line);
+  }
+  .boring-list li:last-child { border-bottom: 1px solid var(--line); }
+
+  .boring-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    gap: 0 .5rem;
+    width: 100%;
+    padding: 1.35rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+  .boring-item:hover { background: none; color: inherit; }
+  .boring-item::before {
+    content: counter(boring, decimal-leading-zero);
+    grid-row: 1 / 3;
+    padding-top: .45rem;
+    font: 500 .7rem/1 var(--mono);
+    letter-spacing: .05em;
+    color: var(--muted);
+  }
+  .boring-title {
+    font-family: var(--serif);
+    font-size: clamp(1.3rem, 2.8vw, 1.75rem);
+    line-height: 1.2;
+    transition: color .2s ease;
+  }
+  .boring-item:hover .boring-title { color: var(--accent); }
+  .boring-note {
+    margin-top: .3rem;
+    font-size: .93rem;
+    color: var(--muted);
+    padding-right: 6rem;
+  }
+  .stamp {
+    position: absolute;
+    top: 50%;
+    right: .25rem;
+    translate: 0 -50%;
+    rotate: -8deg;
+    padding: .4rem .55rem;
+    border: 1.5px solid var(--accent);
+    font: 700 .56rem/1 var(--mono);
+    letter-spacing: .12em;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity .25s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .boring-item.done .stamp { opacity: 1; }
+  .boring-item.done .boring-title {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ---------- fact ---------- */
+  .fact {
+    max-width: 24ch;
+    min-height: 3.4em;
+    margin: 0 0 2.25rem;
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 4.2vw, 2.4rem);
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .fact::before {
+    content: "“";
+    color: var(--accent);
+  }
+  .fact::after {
+    content: "”";
+    color: var(--accent);
+  }
+  .fact.swap {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  /* ---------- cta ---------- */
+  .cta-line {
+    margin: 0 0 2rem;
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 4.5vw, 2.6rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+  }
+  .cta-out {
+    margin: 1.25rem 0 0;
+    font: 500 .7rem/1.6 var(--mono);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- footer ---------- */
+  footer {
+    padding: 2rem 0 3rem;
+    border-top: 1px solid var(--line);
+    font: 500 .66rem/1.8 var(--mono);
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .75rem 2rem;
+  }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 50;
+    padding: .9rem 1.2rem;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 .68rem/1 var(--mono);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: none;
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 560px) {
+    .boring-note { padding-right: 0; }
+    .stamp { position: static; translate: none; rotate: none; display: inline-block; margin-top: .6rem; }
+    .asterisk { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .ticker-track, .asterisk, .scroll-hint span { animation: none; }
+    .meter-fill, .fact, .toast, .stamp, .boring-title { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>Excitement loading — please wait — 0% — still waiting — excitement loading — please wait — 0% — still waiting —</span>
+    <span>Excitement loading — please wait — 0% — still waiting — excitement loading — please wait — 0% — still waiting —</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <span class="asterisk" aria-hidden="true">✳</span>
+    <p class="kicker">A website about the inevitable</p>
+    <h1>Everything<br>is <em>boring</em>.</h1>
+    <p class="lede">
+      You clicked a link. It was probably boring. This page is no different.
+      <strong>That's the whole concept.</strong> No plot twists. No car chases.
+      Just a gentle, well-set reminder that most things are fine, and fine is a lot.
+    </p>
+    <p class="scroll-hint"><span aria-hidden="true">↓</span> scroll, if you can be bothered</p>
+  </header>
+
+  <main>
+
+    <section aria-labelledby="meter-h">
+      <h2 id="meter-h">Boredom-o-meter&trade;</h2>
+      <div class="meter-row">
+        <div class="meter" aria-hidden="true">
+          <div class="meter-fill" id="fill"></div>
+        </div>
+        <div class="meter-value"><span id="pct">0.0</span><small>%</small></div>
+      </div>
+      <p class="meter-caption">Excitement: none detected. Calibrated hourly, for no reason.</p>
+      <button id="excite" type="button">Try to make it exciting</button>
+      <p class="response" id="response" aria-live="polite">Press the button. See what happens. (Spoiler: not much.)</p>
+    </section>
+
+    <section aria-labelledby="list-h">
+      <h2 id="list-h">Things that are boring</h2>
+      <ol class="boring-list" id="boring-list">
+        <li>
+          <button class="boring-item" type="button">
+            <span class="boring-title">Mondays</span>
+            <span class="boring-note">The sequel nobody greenlit.</span>
+            <span class="stamp" aria-hidden="true">Confirmed boring</span>
+          </button>
+        </li>
+        <li>
+          <button class="boring-item" type="button">
+            <span class="boring-title">Waiting rooms</span>
+            <span class="boring-note">Time, but in beige.</span>
+            <span class="stamp" aria-hidden="true">Confirmed boring</span>
+          </button>
+        </li>
+        <li>
+          <button class="boring-item" type="button">
+            <span class="boring-title">Small talk</span>
+            <span class="boring-note">"How's the weather?" &nbsp;"It's weather."</span>
+            <span class="stamp" aria-hidden="true">Confirmed boring</span>
+          </button>
+        </li>
+        <li>
+          <button class="boring-item" type="button">
+            <span class="boring-title">Loading screens</span>
+            <span class="boring-note">A brief, uninvited encounter with your own thoughts.</span>
+            <span class="stamp" aria-hidden="true">Confirmed boring</span>
+          </button>
+        </li>
+        <li>
+          <button class="boring-item" type="button">
+            <span class="boring-title">Meetings that could've been emails</span>
+            <span class="boring-note">Fourteen people watching one person share their screen.</span>
+            <span class="stamp" aria-hidden="true">Confirmed boring</span>
+          </button>
+        </li>
+        <li>
+          <button class="boring-item" type="button">
+            <span class="boring-title">The word "synergy"</span>
+            <span class="boring-note">Two words' worth of nothing, wearing a tie.</span>
+            <span class="stamp" aria-hidden="true">Confirmed boring</span>
+          </button>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="fact-h">
+      <h2 id="fact-h">Boring fact generator</h2>
+      <p class="fact" id="fact" aria-live="polite">The average person spends 43 days of their life waiting for progress bars to finish. This is one of them.</p>
+      <button id="fact-btn" type="button">Generate a boring fact</button>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-h">
+      <h2 id="cta-h">Nothing to do</h2>
+      <p class="cta-line">That's the entire point.<br>You may press the button.</p>
+      <button id="nothing" type="button">Do nothing</button>
+      <p class="cta-out" id="nothing-out" aria-live="polite">You have done nothing 0 times.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Made with zero enthusiasm</span>
+      <span>Est. whenever · Boredom: ∞</span>
+      <span>No cookies. No point.</span>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  (function () {
+    "use strict";
+
+    var $ = function (sel) { return document.querySelector(sel); };
+
+    /* ---------------- toast ---------------- */
+    var toastEl = $("#toast");
+    var toastTimer = null;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove("show");
+      }, 2400);
+    }
+
+    /* ---------------- boredom meter ---------------- */
+    var fill = $("#fill");
+    var pct = $("#pct");
+    var response = $("#response");
+    var exciteBtn = $("#excite");
+    var busy = false;
+
+    var responses = [
+      "Nothing happened. As expected.",
+      "The bar moved. Then it moved back. That's the news.",
+      "Excitement detected. Excitement suppressed.",
+      "You tried. It was boring.",
+      "Congratulations, you've unlocked nothing.",
+      "A brief flicker of hope. Please ignore it.",
+      "Spike registered. Spike declined. Please carry on."
+    ];
+
+    exciteBtn.addEventListener("click", function () {
+      if (busy) return;
+      busy = true;
+      exciteBtn.disabled = true;
+
+      var spike = Math.random() * 6 + 1;
+      fill.style.width = spike.toFixed(1) + "%";
+      pct.textContent = spike.toFixed(1);
+      response.textContent = "Excitement detected. Please remain calm.";
+
+      setTimeout(function () {
+        fill.style.width = "0%";
+        pct.textContent = "0.0";
+        response.textContent = responses[Math.floor(Math.random() * responses.length)];
+
+        setTimeout(function () {
+          busy = false;
+          exciteBtn.disabled = false;
+        }, 700);
+      }, 1500);
+    });
+
+    /* ---------------- boring list ---------------- */
+    var list = $("#boring-list");
+    list.addEventListener("click", function (e) {
+      var item = e.target.closest(".boring-item");
+      if (!item) return;
+      var wasDone = item.classList.contains("done");
+      item.classList.toggle("done");
+      toast(wasDone ? "Unconfirmed. Still boring, though." : "Confirmed. It is boring.");
+    });
+
+    /* ---------------- boring facts ---------------- */
+    var facts = [
+      "The average person spends 43 days of their life waiting for progress bars to finish. This is one of them.",
+      "A meeting that could have been an email can also be an email that could have been a nap.",
+      "The word “okay” has never once started a revolution.",
+      "There are more than 7 billion people on Earth, and every single one has been bored at a bus stop.",
+      "Beige is a color. That's it. That's the fact.",
+      "You cannot spell “boring” without “boring.”",
+      "The most exciting thing about Tuesdays is that they are not Mondays. This is also boring.",
+      "A watched pot never boils. An unwatched pot also never boils. The pot is not the issue.",
+      "Somewhere, right now, someone is reading the terms and conditions. Voluntarily.",
+      "The official sport of waiting rooms is waiting.",
+      "Silence is golden. Gold is heavy. Please sit down.",
+      "Every elevator is a small room where nobody says the obvious thing."
+    ];
+
+    var factEl = $("#fact");
+    var factBtn = $("#fact-btn");
+
+    factBtn.addEventListener("click", function () {
+      factBtn.disabled = true;
+      factEl.classList.add("swap");
+
+      setTimeout(function () {
+        var next = factEl.textContent;
+        while (next === factEl.textContent && facts.length > 1) {
+          next = facts[Math.floor(Math.random() * facts.length)];
+        }
+        factEl.textContent = next;
+        factEl.classList.remove("swap");
+        factBtn.disabled = false;
+      }, 230);
+    });
+
+    /* ---------------- do nothing ---------------- */
+    var nothingBtn = $("#nothing");
+    var nothingOut = $("#nothing-out");
+    var nothingCount = 0;
+    var quips = [
+      "Nothing happened.",
+      "Nothing happened. Again.",
+      "You are excellent at this.",
+      "The nothing is holding.",
+      "Please stop. (Please don't stop.)"
+    ];
+
+    nothingBtn.addEventListener("click", function () {
+      nothingCount += 1;
+      nothingOut.textContent =
+        "You have done nothing " + nothingCount + (nothingCount === 1 ? " time." : " times.");
+      toast(quips[Math.floor(Math.random() * quips.length)]);
+    });
+
+    /* ---------------- tab title ---------------- */
+    var realTitle = document.title;
+    document.addEventListener("visibilitychange", function () {
+      document.title = document.hidden ? "😴 Still boring" : realTitle;
+    });
+
+    /* ---------------- console easter egg ---------------- */
+    console.log(
+      "%cEverything is boring.%c\nYou opened the console. Bold move. It is also boring here.",
+      "font-family: Georgia, serif; font-size: 26px; font-style: italic; color: #a6491f;",
+      "font-family: monospace; font-size: 12px; color: #726c61;"
+    );
+  })();
+</script>
+</body>
+</html>
